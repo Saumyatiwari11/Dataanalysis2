@@ -1,0 +1,94 @@
+Project Questions (Analysis Goals)
+Here are 10 good analytical questions you can answer in your project:
+
+What is the overall distribution of Airbnb listing prices in NYC? (Handle outliers properly)
+Which borough (neighbourhood_group) has the highest average price? Which has the most listings?
+How does the average price differ by room type (Entire home/apt vs Private room vs Shared room)?
+What are the top 10 most expensive and cheapest neighbourhoods?
+Is there a relationship between price and number of reviews / reviews_per_month?
+How does minimum_nights affect pricing?
+Which boroughs have the highest availability throughout the year?
+Where are the Airbnb listings geographically concentrated? (Map visualization)
+Do hosts with multiple listings charge higher or lower prices on average?
+What insights can you give to:
+A new host wanting to price their listing competitively?
+A traveler looking for the best value in NYC?
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import plotly.express as px
+
+# Optional for maps
+import folium
+
+sns.set_style("whitegrid")
+plt.rcParams['figure.figsize'] = (12, 6)
+
+# Load the dataset
+df = pd.read_csv('AB_NYC_2019.csv')
+print(df.shape)
+df.head()
+# Check missing values
+print(df.isnull().sum())
+
+# Drop or fill missing values (simple approach for freshers)
+df = df.dropna(subset=['price'])  # rarely needed
+df['reviews_per_month'] = df['reviews_per_month'].fillna(0)
+df['last_review'] = pd.to_datetime(df['last_review'], errors='coerce')
+
+# Remove unrealistic prices (outliers)
+print(df['price'].describe())
+df = df[df['price'] < 1000]   # Remove very expensive listings (> $1000/night)
+
+# Check unique values
+print(df['neighbourhood_group'].value_counts())
+print(df['room_type'].value_counts())
+# Average price by borough
+avg_price_borough = df.groupby('neighbourhood_group')['price'].mean().sort_values(ascending=False)
+print(avg_price_borough)
+
+# Visualization 1: Average Price by Borough
+sns.barplot(x=avg_price_borough.index, y=avg_price_borough.values, palette='viridis')
+plt.title('Average Nightly Price by Borough in NYC')
+plt.ylabel('Average Price (USD)')
+plt.xticks(rotation=45)
+plt.show()
+
+# Visualization 2: Price distribution by Room Type
+plt.figure(figsize=(10,6))
+sns.boxplot(x='room_type', y='price', data=df)
+plt.title('Price Distribution by Room Type')
+plt.ylim(0, 500)
+plt.show()
+
+# Visualization 3: Average Price by Borough & Room Type (Advanced)
+pivot = df.pivot_table(values='price', index='neighbourhood_group', columns='room_type', aggfunc='mean')
+sns.heatmap(pivot, annot=True, cmap='Blues', fmt='.0f')
+plt.title('Average Price Heatmap: Borough vs Room Type')
+plt.show()
+# Simple scatter map with Plotly (recommended)
+fig = px.scatter_mapbox(df, lat="latitude", lon="longitude", 
+                        color="price", 
+                        size="number_of_reviews",
+                        hover_name="name",
+                        hover_data=["neighbourhood_group", "room_type"],
+                        color_continuous_scale=px.colors.sequential.Viridis,
+                        zoom=9, height=600)
+
+fig.update_layout(mapbox_style="open-street-map")
+fig.update_layout(title="NYC Airbnb Listings - Price & Reviews")
+fig.show()
+# Correlation between numerical features
+numerical = df[['price', 'minimum_nights', 'number_of_reviews', 
+                'reviews_per_month', 'availability_365']]
+
+corr = numerical.corr()
+sns.heatmap(corr, annot=True, cmap='coolwarm')
+plt.title('Correlation Matrix')
+plt.show()
+
+# Top 10 neighbourhoods by average price
+top_neigh = df.groupby('neighbourhood')['price'].agg(['mean', 'count']).sort_values('mean', ascending=False).head(10)
+print(top_neigh)
