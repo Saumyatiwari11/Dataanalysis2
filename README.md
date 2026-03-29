@@ -4,8 +4,7 @@
 
 An end-to-end data analysis project that uncovers pricing trends, neighborhood insights, and market patterns in the NYC Airbnb ecosystem.
 
-![NYC Airbnb](https://via.placeholder.com/800x400/0a66c2/ffffff?text=NYC+Airbnb+Market+Analysis)  
-*(Replace with actual screenshot of your dashboard or map)*
+
 
 ## 📋 Project Overview
 
@@ -37,7 +36,6 @@ This project analyzes the famous **NYC Airbnb Open Data** to help:
 - **Rows**: ~49,000 Airbnb listings
 - **Columns**: 16 (neighbourhood_group, room_type, price, latitude, longitude, number_of_reviews, etc.)
 
-> **Note**: You can also use the latest data from [Inside Airbnb](https://insideairbnb.com/new-york-city/) for more recent insights.
 
 ## 🎯 Key Questions Answered
 
@@ -49,4 +47,4 @@ This project analyzes the famous **NYC Airbnb Open Data** to help:
 6. How does minimum nights requirement affect pricing?
 7. Which areas offer the best value for travelers and hosts?
 
-## 📁 Repository Structure
+
